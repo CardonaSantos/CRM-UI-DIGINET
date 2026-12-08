@@ -1,0 +1,10 @@
+{
+  "name": "core-catalogs",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/core/catalogs/src",
+  "prefix": "app",
+  "projectType": "library",
+  "tags": ["type:core", "scope:catalogs"],
+  "// targets": "to see all targets run: nx show project core-catalogs --web",
+  "targets": {}
+}

@@ -1,0 +1,42 @@
+<nav class="flex flex-col gap-1 p-3 text-sm" aria-label="Navegación principal">
+  @for (item of items(); track item.label + (item.path ?? '')) {
+    @if (item.children) {
+      <!-- Los grupos arrancan desplegados; el usuario puede plegarlos. -->
+      <details class="group" open>
+        <summary
+          class="hover:bg-sidebar-accent flex cursor-pointer list-none items-center gap-3 rounded-md px-3 py-2 font-medium transition-colors select-none [&::-webkit-details-marker]:hidden"
+          [class.text-primary]="hasActive(item)"
+        >
+          @if (item.icon) {
+            <ng-icon [name]="item.icon" class="shrink-0 text-base" />
+          }
+          <span class="flex-1 truncate">{{ item.label }}</span>
+          <ng-icon name="lucideChevronDown" class="text-muted-foreground shrink-0 transition-transform group-open:rotate-180" />
+        </summary>
+        <div class="mt-1 ml-5 flex flex-col gap-1 border-l pl-3">
+          @for (child of item.children; track child.path) {
+            <a
+              [routerLink]="child.path"
+              class="truncate rounded-md px-3 py-2 transition-colors"
+              [class]="linkClass(child)"
+              [attr.aria-current]="child.path === active()?.path ? 'page' : null"
+              >{{ child.label }}</a
+            >
+          }
+        </div>
+      </details>
+    } @else {
+      <a
+        [routerLink]="item.path"
+        class="flex items-center gap-3 rounded-md px-3 py-2 font-medium transition-colors"
+        [class]="linkClass(item)"
+        [attr.aria-current]="item.path === active()?.path ? 'page' : null"
+      >
+        @if (item.icon) {
+          <ng-icon [name]="item.icon" class="shrink-0 text-base" />
+        }
+        <span class="truncate">{{ item.label }}</span>
+      </a>
+    }
+  }
+</nav>

@@ -1,0 +1,10 @@
+{
+  "name": "feature-desinstalaciones",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/features/desinstalaciones/src",
+  "prefix": "nv",
+  "projectType": "library",
+  "tags": ["type:feature", "scope:desinstalaciones"],
+  "// targets": "to see all targets run: nx show project feature-desinstalaciones --web",
+  "targets": {}
+}

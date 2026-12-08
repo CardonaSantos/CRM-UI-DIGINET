@@ -1,0 +1,10 @@
+{
+  "name": "core-tickets",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/core/tickets/src",
+  "prefix": "app",
+  "projectType": "library",
+  "tags": ["type:core", "scope:tickets"],
+  "// targets": "to see all targets run: nx show project core-tickets --web",
+  "targets": {}
+}

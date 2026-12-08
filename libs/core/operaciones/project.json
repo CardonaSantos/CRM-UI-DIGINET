@@ -1,0 +1,10 @@
+{
+  "name": "core-operaciones",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/core/operaciones/src",
+  "prefix": "app",
+  "projectType": "library",
+  "tags": ["type:core", "scope:operaciones"],
+  "// targets": "to see all targets run: nx show project core-operaciones --web",
+  "targets": {}
+}

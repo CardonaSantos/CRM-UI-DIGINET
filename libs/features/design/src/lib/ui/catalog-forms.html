@@ -1,0 +1,113 @@
+<app-stack gap="lg">
+  <app-section title="Formulario completo" description="Signal Forms + controles del kit. Envía vacío para ver las validaciones.">
+    <form novalidate (submit)="onSubmit($event)">
+      <app-stack gap="md">
+        <app-grid [cols]="{ base: 1, md: 2 }">
+          <app-field label="Nombre" for="fd-nombre" hint="Como aparece en el DPI" [field]="f.nombre">
+            <app-input inputId="fd-nombre" placeholder="Juan Pérez" [formField]="f.nombre" />
+          </app-field>
+          <app-field label="Correo" for="fd-correo" [field]="f.correo">
+            <app-input inputId="fd-correo" type="email" placeholder="correo@ejemplo.com" [formField]="f.correo" />
+          </app-field>
+          <app-field label="Teléfono" for="fd-tel" hint="8 dígitos" [field]="f.telefono">
+            <app-phone-input inputId="fd-tel" [formField]="f.telefono" />
+          </app-field>
+          <app-field label="Monto mensual" for="fd-monto" [field]="f.monto">
+            <app-money-input inputId="fd-monto" [formField]="f.monto" />
+          </app-field>
+          <app-field label="Sector (app-select)" for="fd-sector" [field]="f.sector">
+            <app-select inputId="fd-sector" [options]="sectores" [formField]="f.sector" />
+          </app-field>
+          <app-field label="Plan (app-combobox)" for="fd-plan" [field]="f.plan">
+            <app-combobox inputId="fd-plan" placeholder="Buscar plan…" [options]="planes" [formField]="f.plan" />
+          </app-field>
+          <app-field label="Servicios adicionales (app-combobox-multi)" for="fd-serv" [field]="f.servicios">
+            <app-combobox-multi inputId="fd-serv" placeholder="Agregar servicios…" [options]="servicios" [formField]="f.servicios" />
+          </app-field>
+          <app-field label="Fecha de instalación" for="fd-fecha" [field]="f.fechaInstalacion">
+            <app-date-picker inputId="fd-fecha" [formField]="f.fechaInstalacion" />
+          </app-field>
+          <app-field label="Visita (app-datetime-picker)" for="fd-visita" [field]="f.visita">
+            <app-datetime-picker inputId="fd-visita" [formField]="f.visita" />
+          </app-field>
+          <app-field label="Periodo (app-date-range)" for="fd-periodo" [field]="f.periodo">
+            <app-date-range inputId="fd-periodo" [formField]="f.periodo" />
+          </app-field>
+          <app-field label="Mes de facturación" for="fd-mes" [field]="f.mesFacturacion">
+            <app-month-picker inputId="fd-mes" [formField]="f.mesFacturacion" />
+          </app-field>
+        </app-grid>
+
+        <app-field label="Tipo de cliente" [field]="f.tipo">
+          <app-radio-group direction="row" [options]="tipos" [formField]="f.tipo" />
+        </app-field>
+
+        <app-field label="Texto largo" for="fd-largo" hint="Alto fijo con desplazamiento propio; el botón escribe donde está el cursor"><app-textarea #largo inputId="fd-largo" [rows]="4" [autoGrow]="false" /><app-button variant="outline" size="sm" (click)="largo.insert('[nombre_cliente]')">Insertar variable</app-button>
+        </app-field>
+        <app-field label="Notas" for="fd-notas" [field]="f.notas">
+          <app-textarea inputId="fd-notas" placeholder="Referencias de la dirección…" [formField]="f.notas" />
+        </app-field>
+
+        <app-field label="Adjuntos" [field]="f.adjuntos">
+          <app-file-upload accept="image/*,.pdf" [multiple]="true" [maxSizeMb]="5" [formField]="f.adjuntos" />
+          <app-file-upload label="Adjuntar fotos (compacto)" [compact]="true" accept="image/*,.pdf" [multiple]="true" [maxSizeMb]="5" [formField]="f.adjuntos" />
+        </app-field>
+
+        <app-switch label="Cliente activo" description="Los clientes inactivos no generan facturas" [formField]="f.activo" />
+        <app-checkbox label="Acepto el contrato" description="Requerido para instalar" [formField]="f.acepta" />
+
+        <app-form-actions submitLabel="Guardar cliente" [loading]="saving()" (cancelled)="reset()" />
+      </app-stack>
+    </form>
+  </app-section>
+
+  <app-section title="Imagen de perfil" description="app-image-upload: elegir, encuadrar en app-image-crop-dialog (arrastrar y zoom) y recién entonces emitir el archivo recortado; foto redonda o portada ancha">
+    <app-grid [cols]="{ base: 1, md: 2 }">
+      <app-image-upload shape="avatar" label="foto" name="Ana Pérez" [src]="fotoDemo()" (picked)="fotoDemo.set('logo-nova.png')" (removed)="fotoDemo.set(null)" />
+      <app-image-upload shape="banner" label="portada" name="Ana Pérez" />
+    </app-grid>
+  </app-section>
+
+  <app-section title="app-signature-pad" description="Firma con el dedo o el ratón; entrega un PNG. app-signature-image muestra una ya guardada; app-print-sheet es la hoja que se imprime.">
+    <app-signature-pad [(value)]="firmaDemo" />
+    <app-print-sheet>
+      <p class="font-bold">app-print-sheet</p>
+      <p class="opacity-70">Se ve como papel en claro y en oscuro; al imprimir desaparecen el menú y las barras.</p>
+    </app-print-sheet>
+    <app-print-sheet format="ticket">
+      <p class="text-center">format="ticket"</p>
+      <p class="border-t border-dashed border-current pt-2 text-center">Rollo térmico de 80 mm</p>
+    </app-print-sheet>
+  </app-section>
+
+  <app-section title="Búsqueda" description="app-search-input (debounce) y app-combobox con búsqueda en servidor">
+    <app-grid [cols]="{ base: 1, md: 2 }">
+      <app-field label="Buscar" for="fd-buscar" [hint]="'Último texto enviado: ' + (lastSearch() || '—')">
+        <app-search-input inputId="fd-buscar" placeholder="Nombre, DPI o teléfono" (searched)="lastSearch.set($event)" />
+      </app-field>
+      <app-field label="Cliente (filterMode=server)" for="fd-cliente">
+        <app-combobox
+          inputId="fd-cliente"
+          filterMode="server"
+          placeholder="Escribe para buscar…"
+          [options]="clienteOptions()"
+          [(search)]="clienteSearch"
+          [(value)]="clienteId"
+        />
+      </app-field>
+      <app-field label="Lista larga (app-select)" for="fd-larga-select" hint="Se recorre con la barra, sin escribir">
+        <app-select inputId="fd-larga-select" [options]="departamentos" />
+      </app-field>
+      <app-field label="Lista larga (app-combobox)" for="fd-larga-combo">
+        <app-combobox inputId="fd-larga-combo" placeholder="Departamento" [options]="departamentos" />
+      </app-field>
+      <app-field label="Catálogo enorme (limit)" for="fd-enorme" hint="Solo pinta 20; escribe para encontrar el resto">
+        <app-combobox inputId="fd-enorme" placeholder="Buscar registro…" [options]="muchos" [limit]="20" />
+      </app-field>
+    </app-grid>
+  </app-section>
+
+  <app-section title="Valor del modelo" description="Así llega a la mutación">
+    <app-code [value]="model()" />
+  </app-section>
+</app-stack>

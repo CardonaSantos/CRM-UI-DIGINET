@@ -1,0 +1,10 @@
+{
+  "name": "core-notificaciones",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/core/notificaciones/src",
+  "prefix": "nv",
+  "projectType": "library",
+  "tags": ["type:core", "scope:notificaciones"],
+  "// targets": "to see all targets run: nx show project core-notificaciones --web",
+  "targets": {}
+}

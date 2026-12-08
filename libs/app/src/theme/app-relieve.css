@@ -1,0 +1,168 @@
+/*
+ * Estética «Relieve» del kit: superficies, campos, pestañas, etiquetas y color como texto.
+ * Idiomas: una sola luz desde arriba · relieve corto, sin sombras largas · lo elevado se pulsa ·
+ * lo hundido se rellena · el color señala el foco y lo que está bajo el mouse · nada rebota.
+ * Solo usa tokens del tema: acento, claro/oscuro, tamaño, densidad y radio siguen mandando.
+ * Sin capa de Tailwind a propósito: así manda sobre las utilidades de los componentes base.
+ */
+html:root {
+  --app-rel-acento: hsl(var(--app-primary));
+  --app-rel-superficie: hsl(var(--app-card-bg));
+  --app-rel-elevada: color-mix(in oklab, hsl(var(--app-foreground)) 3%, var(--app-rel-superficie));
+  --app-rel-hundida: color-mix(in oklab, hsl(var(--app-foreground)) 6%, var(--app-rel-superficie));
+  --app-rel-hover: color-mix(in oklab, var(--app-rel-acento) 8%, var(--app-rel-superficie));
+  --app-rel-hover-fuerte: color-mix(in oklab, var(--app-rel-acento) 15%, var(--app-rel-superficie));
+  --app-rel-borde: color-mix(in oklab, hsl(var(--app-foreground)) 12%, var(--app-rel-superficie));
+  --app-rel-borde-hover: color-mix(in oklab, var(--app-rel-acento) 50%, var(--app-rel-borde));
+
+  /* La sombra lleva algo del acento. Una o dos capas cortas: más no se pide. */
+  --app-rel-luz: color-mix(in oklab, white 80%, transparent);
+  --app-rel-tinta: color-mix(in oklab, color-mix(in oklab, var(--app-rel-acento) 30%, hsl(var(--app-foreground))) 7%, transparent);
+  --app-rel-sombra-1: 0 1px 2px var(--app-rel-tinta);
+  --app-rel-sombra-2: 0 1px 2px var(--app-rel-tinta), 0 3px 8px -3px var(--app-rel-tinta);
+  --app-rel-sombra-flota: 0 2px 4px var(--app-rel-tinta), 0 10px 24px -8px var(--app-rel-tinta);
+  --app-rel-hundido: inset 0 1px 2px var(--app-rel-tinta);
+
+  --app-rel-resplandor: color-mix(in oklab, var(--app-rel-acento) 32%, transparent);
+  --app-rel-halo: 0 0 0 3px color-mix(in oklab, var(--app-rel-acento) 22%, transparent);
+
+  --app-rel-mov: var(--app-motion-duration-fast) var(--app-motion-ease-out);
+
+  /* Texto y botón de acento: se ajusta solo la luminosidad para leerse sin apagar el color. */
+  --app-rel-texto-acento: oklch(from hsl(var(--app-primary)) min(l, 0.47) c h);
+  --app-rel-texto-peligro: color-mix(in oklab, hsl(var(--app-danger)) 68%, hsl(var(--app-foreground)));
+  --app-rel-texto-exito: color-mix(in oklab, hsl(var(--app-success)) 66%, hsl(var(--app-foreground)));
+  --app-rel-boton: oklch(from hsl(var(--app-primary)) min(l, 0.52) c h);
+  --app-rel-boton-texto: hsl(var(--app-card-bg));
+}
+html:root.dark {
+  --app-rel-borde: color-mix(in oklab, hsl(var(--app-foreground)) 13%, var(--app-rel-superficie));
+  --app-rel-hundida: color-mix(in oklab, black 22%, var(--app-rel-superficie));
+  --app-rel-luz: color-mix(in oklab, white 6%, transparent);
+  --app-rel-tinta: color-mix(in oklab, black 26%, transparent);
+  --app-rel-texto-acento: oklch(from hsl(var(--app-primary)) max(l, 0.78) c h);
+  --app-rel-boton: oklch(from hsl(var(--app-primary)) max(l, 0.73) c h);
+  --app-rel-boton-texto: hsl(var(--app-background));
+}
+html:root:not(.dark) body {
+  background-color: color-mix(in oklab, hsl(var(--app-foreground)) 4%, hsl(var(--app-card-bg)));
+}
+
+/* ---- Superficies elevadas: borde fino, filo de luz y sombra corta ---- */
+html:root :is([data-slot='card'], app-stat-card, app-section.border) {
+  border: 1px solid var(--app-rel-borde);
+  box-shadow: inset 0 1px 0 var(--app-rel-luz), var(--app-rel-sombra-2);
+}
+/* El aviso conserva el borde de su tono. */
+html:root app-alert {
+  box-shadow: var(--app-rel-sombra-1);
+}
+html:root app-stat-card:has(a) {
+  transition: transform var(--app-rel-mov), box-shadow var(--app-rel-mov), border-color var(--app-rel-mov);
+}
+@media (hover: hover) {
+  html:root app-stat-card:has(a):hover {
+    transform: translateY(-1px);
+    border-color: var(--app-rel-borde-hover);
+    box-shadow: inset 0 1px 0 var(--app-rel-luz), var(--app-rel-sombra-flota);
+  }
+}
+
+/* ---- Lo que se rellena va apenas hundido ---- */
+html:root :is([data-slot='input'], [data-slot='input-group'], [data-slot='select-trigger'], [data-slot='textarea'], [data-slot='combobox-chips'], [data-slot='date-picker-trigger'] > button) {
+  background-color: var(--app-rel-superficie);
+  border-color: var(--app-rel-borde);
+  box-shadow: var(--app-rel-hundido);
+  transition: border-color var(--app-rel-mov), box-shadow var(--app-rel-mov);
+}
+html:root :is([data-slot='input'], [data-slot='input-group'], [data-slot='select-trigger'], [data-slot='textarea'], [data-slot='combobox-chips'], [data-slot='date-picker-trigger'] > button):hover {
+  border-color: var(--app-rel-borde-hover);
+}
+html:root :is([data-slot='input']:focus-visible, [data-slot='input-group']:focus-within, [data-slot='select-trigger']:focus-visible, [data-slot='textarea']:focus-visible, [data-slot='combobox-chips']:focus-within, [data-slot='date-picker-trigger'] > button:focus-visible) {
+  border-color: var(--app-rel-acento);
+  box-shadow: var(--app-rel-halo);
+}
+
+/* ---- Pistas hundidas con la opción elegida elevada ---- */
+/* Un solo subrayado: el de acento de la opción elegida. La variante «line» traía además el suyo. */
+html:root [data-slot='tabs-trigger']::after {
+  display: none;
+}
+html:root :is([data-slot='tabs-list'], [data-slot='toggle-group']) {
+  background-color: var(--app-rel-hundida);
+}
+html:root :is([data-slot='tabs-trigger'], [data-slot='toggle-group-item']) {
+  transition: color var(--app-rel-mov), background-color var(--app-rel-mov), box-shadow var(--app-rel-mov);
+}
+html:root :is([data-slot='tabs-trigger'], [data-slot='toggle-group-item']):hover {
+  background-color: var(--app-rel-hover);
+}
+html:root :is([data-slot='tabs-trigger']:is([data-state='active'], [data-active], [aria-selected='true']), [data-slot='toggle-group-item'][data-state='on']) {
+  background-color: var(--app-rel-superficie);
+  color: var(--app-rel-texto-acento);
+  box-shadow: var(--app-rel-sombra-1), inset 0 -2px 0 var(--app-rel-acento);
+}
+html:root [data-slot='tabs-trigger']:not([data-state='active'], [data-active], [aria-selected='true']) {
+  color: color-mix(in oklab, hsl(var(--app-foreground)) 80%, var(--app-rel-superficie));
+}
+
+/* ---- Etiquetas y carga ---- */
+html:root app-badge {
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, currentColor 24%, transparent);
+}
+/* Etiquetas suaves y de contorno: el tono se acerca al texto para leerse. */
+html:root app-badge:is(.text-success-soft-foreground, .text-success) {
+  color: var(--app-rel-texto-exito);
+}
+html:root app-badge:is(.text-info-soft-foreground, .text-info) {
+  color: color-mix(in oklab, hsl(var(--app-info)) 66%, hsl(var(--app-foreground)));
+}
+html:root app-badge:is(.text-warning-soft-foreground, .text-warning),
+html:root .text-warning:not(ng-icon, app-badge) {
+  color: color-mix(in oklab, hsl(var(--app-warning)) 52%, hsl(var(--app-foreground)));
+}
+html:root app-badge:is(.text-primary-soft-foreground, .text-primary) {
+  color: var(--app-rel-texto-acento);
+}
+html:root app-badge.text-danger-soft-foreground {
+  color: var(--app-rel-texto-peligro);
+}
+/* Etiquetas llenas: se ajusta la luminosidad del fondo. */
+html:root app-badge.bg-primary {
+  background-color: var(--app-rel-boton);
+  color: var(--app-rel-boton-texto);
+}
+html:root app-badge.bg-success {
+  background-color: oklch(from hsl(var(--app-success)) min(l, 0.5) c h);
+  color: white;
+}
+html:root app-badge.bg-info {
+  background-color: oklch(from hsl(var(--app-info)) min(l, 0.52) c h);
+  color: white;
+}
+html:root app-badge.bg-danger {
+  background-color: oklch(from hsl(var(--app-danger)) min(l, 0.52) c h);
+  color: white;
+}
+html:root app-badge.bg-warning {
+  background-color: hsl(var(--app-warning));
+  color: oklch(from hsl(var(--app-warning)) 0.24 0.04 h);
+}
+
+/* ---- Color como texto ---- */
+html:root :is(.text-primary:not(ng-icon), app-data-table tbody a),
+html:root nv-sidebar-nav :is(a[aria-current='page'], summary.text-primary) {
+  color: var(--app-rel-texto-acento);
+}
+html:root .text-danger {
+  color: var(--app-rel-texto-peligro);
+}
+html:root .text-success {
+  color: var(--app-rel-texto-exito);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:root {
+    --app-rel-mov: 0s linear;
+  }
+}

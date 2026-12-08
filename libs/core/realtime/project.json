@@ -1,0 +1,10 @@
+{
+  "name": "core-realtime",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/core/realtime/src",
+  "prefix": "app",
+  "projectType": "library",
+  "tags": ["type:core", "scope:realtime"],
+  "// targets": "to see all targets run: nx show project core-realtime --web",
+  "targets": {}
+}

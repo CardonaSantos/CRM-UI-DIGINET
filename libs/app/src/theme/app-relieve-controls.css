@@ -1,0 +1,163 @@
+/* Relieve: botones, menú, controles, listas desplegables, diálogos y paneles. */
+html:root button[data-slot='button'] {
+  transition: transform var(--app-rel-mov), box-shadow var(--app-rel-mov), background-color var(--app-rel-mov), border-color var(--app-rel-mov);
+}
+
+/* Principal: color lleno y canto. El resplandor aparece solo al pasar. */
+html:root button[data-slot='button'].bg-primary {
+  background-color: var(--app-rel-boton);
+  background-image: linear-gradient(180deg, color-mix(in oklab, white 9%, transparent), transparent 60%);
+  color: var(--app-rel-boton-texto);
+  border: 1px solid color-mix(in oklab, var(--app-rel-boton) 82%, black);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, white 20%, transparent),
+    0 1px 0 color-mix(in oklab, var(--app-rel-boton) 70%, black),
+    var(--app-rel-sombra-1);
+}
+
+/* Secundarios: superficie apenas elevada. */
+html:root button[data-slot='button']:is(.bg-secondary, .border-border) {
+  background-color: var(--app-rel-superficie);
+  border: 1px solid var(--app-rel-borde);
+  box-shadow: inset 0 1px 0 var(--app-rel-luz), 0 1px 0 var(--app-rel-borde), var(--app-rel-sombra-1);
+}
+
+/* Peligro: mismo relieve, en rojo. */
+html:root button[data-slot='button'].text-destructive {
+  color: var(--app-rel-texto-peligro);
+  border: 1px solid color-mix(in oklab, hsl(var(--app-danger)) 35%, var(--app-rel-superficie));
+  box-shadow: inset 0 1px 0 var(--app-rel-luz), 0 1px 0 color-mix(in oklab, hsl(var(--app-danger)) 30%, var(--app-rel-superficie)), var(--app-rel-sombra-1);
+}
+
+html:root button[data-slot='button'].text-primary {
+  color: var(--app-rel-texto-acento);
+}
+html:root button[data-slot='button']:not(.bg-primary, .bg-secondary, .border-border, .text-destructive, .text-primary):hover:not(:disabled) {
+  background-color: var(--app-rel-hover);
+}
+
+@media (hover: hover) {
+  html:root button[data-slot='button']:is(.bg-primary, .bg-secondary, .border-border, .text-destructive):hover:not(:disabled) {
+    transform: translateY(-1px);
+  }
+  html:root button[data-slot='button'].bg-primary:hover:not(:disabled) {
+    background-color: color-mix(in oklab, var(--app-rel-boton) 94%, white);
+    box-shadow:
+      inset 0 1px 0 color-mix(in oklab, white 20%, transparent),
+      0 1px 0 color-mix(in oklab, var(--app-rel-boton) 70%, black),
+      0 4px 12px -3px var(--app-rel-resplandor);
+  }
+  html:root button[data-slot='button']:is(.bg-secondary, .border-border):hover:not(:disabled) {
+    background-color: var(--app-rel-hover);
+    border-color: var(--app-rel-borde-hover);
+    box-shadow: inset 0 1px 0 var(--app-rel-luz), 0 1px 0 var(--app-rel-borde-hover), 0 3px 10px -4px var(--app-rel-resplandor);
+  }
+  html:root button[data-slot='button'].text-destructive:hover:not(:disabled) {
+    box-shadow: inset 0 1px 0 var(--app-rel-luz), 0 3px 10px -4px color-mix(in oklab, hsl(var(--app-danger)) 40%, transparent);
+  }
+}
+
+/* Pulsar: baja un píxel y pierde el canto. */
+html:root button[data-slot='button']:active:not(:disabled) {
+  transform: translateY(1px);
+  transition-duration: 60ms;
+}
+html:root button[data-slot='button']:is(.bg-primary, .bg-secondary, .border-border, .text-destructive):active:not(:disabled) {
+  box-shadow: inset 0 1px 3px color-mix(in oklab, black 18%, transparent);
+}
+html:root button[data-slot='button']:focus-visible {
+  box-shadow: var(--app-rel-halo);
+}
+html:root button[data-slot='button']:disabled {
+  box-shadow: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  html:root button[data-slot='button']:is(:hover, :active) {
+    transform: none;
+  }
+}
+
+/* ---- Menú lateral ---- */
+:root nv-sidebar-nav :is(a, summary) {
+  transition: background-color var(--app-rel-mov), color var(--app-rel-mov);
+}
+:root nv-sidebar-nav :is(a, summary):hover {
+  background-color: color-mix(in oklab, var(--app-rel-acento) 9%, transparent);
+}
+:root nv-sidebar-nav a[aria-current='page'] {
+  background-color: color-mix(in oklab, var(--app-rel-acento) 13%, transparent);
+  box-shadow: inset 3px 0 0 var(--app-rel-acento);
+}
+
+/* ---- Selector de vistas y grupos ---- */
+:root [data-slot='toggle-group-item']:hover {
+  background-color: var(--app-rel-hover);
+}
+:root [data-slot='toggle-group-item']:is([data-state='on'], [aria-pressed='true'], [aria-checked='true']) {
+  box-shadow: inset 0 -2px 0 var(--app-rel-acento);
+}
+
+/* ---- Casillas, interruptores y opciones ---- */
+:root :is([data-slot='checkbox'], [data-slot='switch'], [data-slot='radio-group-item']) :is(button, [role='checkbox'], [role='switch']) {
+  transition: box-shadow var(--app-rel-mov), border-color var(--app-rel-mov), background-color var(--app-rel-mov);
+}
+:root :is([data-slot='checkbox'], [data-slot='switch'], [data-slot='radio-group-item']) :is(button, [role='checkbox'], [role='switch']):hover {
+  box-shadow: var(--app-rel-halo);
+}
+:root :is([data-slot='radio-group-indicator'], [data-slot='checkbox'] [role='checkbox'][aria-checked='false']) {
+  border-color: hsl(var(--app-border-strong));
+}
+:root [data-slot='radio-group-item']:hover [data-slot='radio-group-indicator'] {
+  border-color: var(--app-rel-acento);
+  box-shadow: var(--app-rel-halo);
+}
+:root [data-slot='combobox-chip'] {
+  background-color: color-mix(in oklab, var(--app-rel-acento) 14%, var(--app-rel-superficie));
+}
+
+/* ---- Menús y listas desplegables ---- */
+:root :is([data-slot='dropdown-menu'], [data-slot='popover-content'], [data-slot='select-content'], [data-slot='combobox-content']) {
+  border: 1px solid var(--app-rel-borde);
+  box-shadow: var(--app-rel-sombra-flota);
+}
+:root :is([data-slot='dropdown-menu-item'], [data-slot='select-item'], [data-slot='combobox-item']):is(:hover, :focus-visible, [data-highlighted]) {
+  background-color: var(--app-rel-hover-fuerte);
+  color: hsl(var(--app-foreground));
+}
+
+html:root [data-slot='select-content'] {
+  padding: 0.25rem;
+}
+html:root [data-slot='select-item'] {
+  padding-block: 0.375rem;
+  padding-inline-start: 0.625rem;
+}
+
+/* ---- Diálogos y paneles ---- */
+:root :is([data-slot='dialog-content'], [data-slot='alert-dialog-content'], [data-slot='sheet-content']) {
+  box-shadow: 0 0 0 1px var(--app-rel-borde), var(--app-rel-sombra-flota);
+}
+:root :is([data-slot='dialog-content'], [data-slot='alert-dialog-content']) {
+  border-top: 2px solid var(--app-rel-acento);
+}
+:root [data-slot='sheet-header'] {
+  border-bottom: 1px solid var(--app-rel-borde);
+}
+
+/* ---- Acordeón y listas cortas ---- */
+:root [data-slot='accordion-trigger']:hover {
+  background-color: var(--app-rel-hover);
+  text-decoration: none;
+}
+:root app-item-list li > :is(a, div):hover {
+  background-color: var(--app-rel-hover);
+}
+
+/* ---- Avance, avatar y vacíos ---- */
+:root [data-slot='avatar'] {
+  border-radius: var(--app-radius-full);
+  box-shadow: 0 0 0 1px var(--app-rel-borde);
+}
+:root [data-slot='empty-media'] {
+  box-shadow: 0 0 0 4px color-mix(in oklab, var(--app-rel-acento) 8%, transparent);
+}

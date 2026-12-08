@@ -1,0 +1,41 @@
+/* Relieve: fondo con ambiente, vidrio en lo que flota y entrada de página. */
+/* ---- Ambiente: dos luces fijas del acento y su vecino. No se mueve: se pinta una vez. ---- */
+html:root {
+  --app-rel-amb: 8%;
+}
+html:root body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  background-image:
+    radial-gradient(48vmax 38vmax at 82% 0%, color-mix(in oklab, hsl(var(--app-primary)) var(--app-rel-amb), transparent), transparent 70%),
+    radial-gradient(44vmax 40vmax at 12% 100%, color-mix(in oklab, oklch(from hsl(var(--app-primary)) l c calc(h + 75)) var(--app-rel-amb), transparent), transparent 70%);
+}
+
+/* ---- Vidrio: solo lo que flota sobre contenido (barra superior y paneles), con desenfoque corto ---- */
+html:root nv-shell-layout header.sticky.h-14 {
+  background-color: color-mix(in oklab, hsl(var(--app-background)) 82%, transparent);
+  backdrop-filter: blur(8px);
+}
+html:root nv-shell-layout aside.bg-sidebar {
+  background-color: color-mix(in oklab, hsl(var(--app-surface)) 82%, transparent);
+}
+html:root :is([data-slot='dialog-content'], [data-slot='alert-dialog-content'], [data-slot='sheet-content'], [data-slot='dropdown-menu']) {
+  background-color: color-mix(in oklab, hsl(var(--app-popover)) 90%, transparent);
+  backdrop-filter: blur(8px);
+}
+
+/* ---- Entrada: cada página sube despacio desde abajo mientras aparece, sin rebotes ni cascadas ---- */
+@keyframes app-rel-entra {
+  from {
+    opacity: 0;
+    translate: 0 1rem;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:root :is(app-page, app-centered-screen > *) {
+    animation: app-rel-entra calc(var(--app-motion-duration-slow) * 1.4) ease-out backwards;
+  }
+}

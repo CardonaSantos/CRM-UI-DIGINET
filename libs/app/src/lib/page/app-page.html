@@ -1,0 +1,93 @@
+<ng-template #filtersTpl><ng-content select="[appPageFilters]" /></ng-template>
+
+<!-- Sin "volver" la sección ya se ve en el menú: el título queda solo para lectores de pantalla. -->
+@if (!backLink()) {
+  <h1 class="sr-only" data-app-page-title>{{ title() }}</h1>
+}
+
+<!-- Una sola barra: volver y migas, filtros y acciones. Vacía no ocupa espacio. -->
+<header class="flex flex-wrap items-end justify-end gap-2 empty:hidden md:gap-3 print:hidden" [class.!items-center]="hasTrail()">
+  @if (hasTrail()) {
+    <div class="flex min-w-0 items-center gap-2" [class]="inlineFilters() || (tabs() && !bp.isMobile()) ? '' : 'mr-auto flex-1'">
+      @if (backLink(); as fallback) {
+        <app-icon-button icon="lucideArrowLeft" label="Volver" (click)="history.back(fallback)" />
+      }
+      <!-- En móvil no caben las migas: queda el nombre de la página junto a "volver". -->
+      @if (showCrumbs()) {
+        <nav hlmBreadcrumb ariaLabel="Ruta de navegación" class="min-w-0">
+          <ol hlmBreadcrumbList>
+            @for (crumb of breadcrumbs(); track $index) {
+              <li hlmBreadcrumbItem>
+                @if ($last) {
+                  <span hlmBreadcrumbPage>{{ crumb.label }}</span>
+                } @else if (crumb.link) {
+                  <a hlmBreadcrumbLink [link]="crumb.link">{{ crumb.label }}</a>
+                } @else {
+                  <span>{{ crumb.label }}</span>
+                }
+              </li>
+              @if (!$last) {
+                <li hlmBreadcrumbSeparator></li>
+              }
+            }
+          </ol>
+        </nav>
+      }
+      @if (backLink()) {
+        <div class="min-w-0">
+          <h1 class="font-heading truncate text-base font-semibold" [class.sr-only]="showCrumbs()" data-app-page-title>
+            {{ title() }}
+          </h1>
+          @if (description()) {
+            <p class="text-muted-foreground truncate text-xs">{{ description() }}</p>
+          }
+        </div>
+      }
+    </div>
+  }
+  @if (!backLink() && description()) {
+    <p class="text-muted-foreground w-full text-sm">{{ description() }}</p>
+  }
+  <!-- Junto a las migas; en móvil bajan a su propia línea. -->
+  @if (tabs()) {
+    <div class="flex min-w-0" [class]="bp.isMobile() ? 'order-last w-full' : inlineFilters() ? '' : 'mr-auto'">
+      <ng-content select="[appPageTabs]" />
+    </div>
+  }
+  @if (inlineFilters()) {
+    <section aria-label="Filtros" class="mr-auto flex min-w-0 flex-1 flex-wrap items-end gap-3">
+      <ng-container *ngTemplateOutlet="filtersTpl" />
+    </section>
+  }
+
+  <ng-content select="[appPageActions]" />
+  @for (action of inlineActions(); track action.label) {
+    <app-button
+      [variant]="action.variant ?? (action.primary ? 'primary' : 'outline')"
+      [leftIcon]="action.icon"
+      [disabled]="!!action.disabled"
+      (click)="action.run()"
+    >
+      {{ action.label }}
+    </app-button>
+  }
+  @if (filters() && bp.isMobile()) {
+    <app-button variant="outline" leftIcon="lucideSlidersHorizontal" (click)="filtersOpen.set(true)">
+      {{ filtersLabel() }}
+    </app-button>
+  }
+  @if (menuActions().length) {
+    <app-dropdown-menu [items]="menuActions()" variant="outline" />
+  }
+</header>
+
+@if (filters() && bp.isMobile()) {
+  <app-drawer title="Filtros" side="bottom" [(open)]="filtersOpen">
+    <div class="flex flex-col gap-4 p-4">
+      <ng-container *ngTemplateOutlet="filtersTpl" />
+      <app-button [block]="true" (click)="filtersOpen.set(false)">Ver resultados</app-button>
+    </div>
+  </app-drawer>
+}
+
+<ng-content />

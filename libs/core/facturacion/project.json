@@ -1,0 +1,10 @@
+{
+  "name": "core-facturacion",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/core/facturacion/src",
+  "prefix": "app",
+  "projectType": "library",
+  "tags": ["type:core", "scope:facturacion"],
+  "// targets": "to see all targets run: nx show project core-facturacion --web",
+  "targets": {}
+}
