@@ -3,7 +3,8 @@
   "version": "0.0.0",
   "license": "MIT",
   "scripts": {
-    "start": "nx serve crm",
+    "start": "node tools/scripts/serve.mjs",
+    "start:dev": "nx serve crm",
     "build": "nx build crm",
     "test": "nx run-many -t test",
     "lint": "nx run-many -t lint",
