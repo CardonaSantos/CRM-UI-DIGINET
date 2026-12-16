@@ -61,7 +61,12 @@ export interface InstalacionFila extends Instalacion {
   conteos: { tecnicos: number; evidencias: number; equipos: number };
 }
 
-export type AccionesInstalacion = Record<'editar' | 'reprogramar' | 'completar' | 'cancelar' | 'subirEvidencia' | 'revelarCredenciales' | 'reintentarPrealta', Accion>;
+export type AccionesInstalacion = Record<'editar' | 'reprogramar' | 'completar' | 'cancelar' | 'anular' | 'eliminar' | 'subirEvidencia' | 'revelarCredenciales' | 'reintentarPrealta', Accion>;
+
+/** Qué pasó con la cuenta PPPoE al cancelar, anular o eliminar. */
+export interface Descarte {
+  pppoe: 'LIBERADA' | 'EN_ROUTER' | 'NO_APLICA';
+}
 
 export interface InstalacionDetalle extends Instalacion {
   participantes: { asesor: UsuarioOperacion | null; creadoPor: UsuarioOperacion | null; completadoPor: UsuarioOperacion | null };

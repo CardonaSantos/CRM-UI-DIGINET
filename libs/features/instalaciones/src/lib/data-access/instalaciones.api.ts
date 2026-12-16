@@ -7,7 +7,7 @@ import type { CambiosInstalacion, InstalacionCreada, NuevaInstalacion, Prealta }
 import type { HistorialPppoe } from './auditoria.models';
 import type { CredencialesInstalacion, CuentaDelCliente, CuentaPppoe } from './pppoe.models';
 import type { AsignadasPagina, AsignadasQuery, InstalacionTecnica } from './tecnico.models';
-import type { Cierre, InstalacionDetalle, InstalacionesContadores, InstalacionesFiltros, InstalacionesPagina, InstalacionesQuery, Reprogramacion } from './instalaciones.models';
+import type { Cierre, Descarte, InstalacionDetalle, InstalacionesContadores, InstalacionesFiltros, InstalacionesPagina, InstalacionesQuery, Reprogramacion } from './instalaciones.models';
 
 @Injectable({ providedIn: 'root' })
 export class InstalacionesApi {
@@ -81,7 +81,15 @@ export class InstalacionesApi {
   }
 
   cancelar(id: number, motivo: string) {
-    return this.http.post<unknown>(`${this.url}/cancelar/${id}`, { motivo });
+    return this.http.post<Descarte>(`${this.url}/cancelar/${id}`, { motivo });
+  }
+
+  anular(id: number, body: { motivo: string; contrasenaActual: string }) {
+    return this.http.post<Descarte>(`${this.url}/anular/${id}`, body, { context: passwordConfirmation() });
+  }
+
+  eliminar(id: number, contrasenaActual: string) {
+    return this.http.post<Descarte>(`${this.url}/eliminar/${id}`, { contrasenaActual }, { context: passwordConfirmation() });
   }
 
   subirEvidencia(id: number, evidencia: NuevaEvidencia) {

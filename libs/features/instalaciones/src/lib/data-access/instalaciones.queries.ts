@@ -105,6 +105,25 @@ export function injectCancelar() {
   return injectAccion((api, { id, motivo }: { id: number; motivo: string }) => lastValueFrom(api.cancelar(id, motivo)));
 }
 
+export function injectAnular() {
+  return injectAccion((api, { id, ...body }: { id: number; motivo: string; contrasenaActual: string }) => lastValueFrom(api.anular(id, body)));
+}
+
+/** El detalle borrado no se vuelve a pedir: daría 404 mientras se sale de la página. */
+export function injectEliminar() {
+  const api = inject(InstalacionesApi);
+  const client = inject(QueryClient);
+  return injectMutation(() => ({
+    mutationFn: ({ id, contrasenaActual }: { id: number; contrasenaActual: string }) => lastValueFrom(api.eliminar(id, contrasenaActual)),
+    onSuccess: (_, { id }) => {
+      client.removeQueries({ queryKey: instalacionesKeys.detalle(id) });
+      return Promise.all(
+        [[...instalacionesKeys.all, 'lista'], [...instalacionesKeys.all, 'contadores'], CLIENTES_KEY].map((queryKey) => client.invalidateQueries({ queryKey })),
+      );
+    },
+  }));
+}
+
 export function injectSubirEvidencia() {
   return injectAccion((api, { id, evidencia }: { id: number; evidencia: NuevaEvidencia }) => lastValueFrom(api.subirEvidencia(id, evidencia)));
 }

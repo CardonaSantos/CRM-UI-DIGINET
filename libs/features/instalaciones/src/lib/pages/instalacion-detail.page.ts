@@ -1,11 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, numberAttribute, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { provideIcons } from '@ng-icons/core';
-import { lucideCalendarClock, lucideCheck, lucideCircleX, lucideFileText, lucideHistory, lucideImage, lucidePencil, lucideUsers, lucideWallet, lucideWrench } from '@ng-icons/lucide';
+import { lucideCalendarClock, lucideCheck, lucideCircleX, lucideFileText, lucideHistory, lucideImage, lucidePencil, lucideTrash2, lucideUndo2, lucideUsers, lucideWallet, lucideWrench } from '@ng-icons/lucide';
 import { AppAlert, AppButton, AppConfirm, AppDataReady, AppDataState, AppDetailLayout, AppKeyValue, AppPage, type AppPageAction, AppSection, AppStack, AppTab, type AppTabItem, AppToast, injectUrlTab } from '@nova/app';
 import { Authorization, CRM_PERMISSION } from '@nova/core/auth';
-import type { InstalacionDetalle } from '../data-access/instalaciones.models';
-import { injectCancelar, injectInstalacion, injectSubirEvidencia } from '../data-access/instalaciones.queries';
+import type { Descarte, InstalacionDetalle } from '../data-access/instalaciones.models';
+import { injectCancelar, injectEliminar, injectInstalacion, injectSubirEvidencia } from '../data-access/instalaciones.queries';
+import { avisarDescarte } from '../ui/aviso-descarte';
+import { InstalacionAnular } from '../ui/instalacion-anular';
 import { InstalacionCompletar } from '../ui/instalacion-completar';
 import { nombreCliente, type NuevaEvidencia, OperacionEquipo, OperacionEvidencias } from '@nova/core/operaciones';
 import { datosCostos } from '../ui/instalacion-datos';
@@ -20,7 +22,7 @@ const PESTANAS = ['trabajo', 'tecnicos', 'costos', 'evidencias', 'historial'] as
 /** Una instalación: su estado siempre a la vista y, en pestañas, el trabajo. */
 @Component({
   selector: 'nv-instalacion-detail-page',
-  imports: [AppPage, AppStack, AppAlert, AppDataState, AppDataReady, AppDetailLayout, AppTab, AppSection, AppKeyValue, InstalacionResumen, InstalacionTrabajo, OperacionEquipo, OperacionEvidencias, InstalacionHistorial, InstalacionReprogramar, InstalacionCompletar, InstalacionPrealta, AppButton],
+  imports: [AppPage, AppStack, AppAlert, AppDataState, AppDataReady, AppDetailLayout, AppTab, AppSection, AppKeyValue, InstalacionResumen, InstalacionTrabajo, OperacionEquipo, OperacionEvidencias, InstalacionHistorial, InstalacionReprogramar, InstalacionCompletar, InstalacionPrealta, InstalacionAnular, AppButton],
   providers: [provideIcons({ lucideCalendarClock, lucideCheck, lucideCircleX, lucideFileText, lucideHistory, lucideImage, lucidePencil, lucideUsers, lucideWallet, lucideWrench })],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -53,6 +55,9 @@ const PESTANAS = ['trabajo', 'tecnicos', 'costos', 'evidencias', 'historial'] as
           @if (puedePrealta) {
             <nv-instalacion-prealta [instalacionId]="i.id" [planId]="i.servicioInternet?.id" [accesoId]="i.acceso?.accesoInternetId" [(open)]="preparando" />
           }
+          @if (puedeDescartar) {
+            <nv-instalacion-anular [instalacionId]="i.id" [cliente]="nombre(i.cliente)" [(open)]="anulando" />
+          }
           <nv-instalacion-completar [instalacionId]="i.id" [sinActivar]="!!i.acceso && !i.fechaActivacionServicio" [(open)]="completando" />
         </ng-template>
       </app-data-state>
@@ -64,9 +69,11 @@ export class InstalacionDetailPage {
   private readonly toast = inject(AppToast);
   private readonly cancelar = injectCancelar();
   private readonly evidencia = injectSubirEvidencia();
+  private readonly eliminar = injectEliminar();
   private readonly router = inject(Router);
   private readonly authz = inject(Authorization);
   protected readonly puedeEditar = this.authz.can(CRM_PERMISSION.INSTALACIONES_EDITAR);
+  protected readonly puedeDescartar = this.authz.can(CRM_PERMISSION.INSTALACIONES_DESCARTAR);
   private readonly puedeImprimirContrato = this.authz.can(CRM_PERMISSION.PLANTILLAS_CONTRATO_VER);
   protected readonly puedePrealta = this.authz.can(CRM_PERMISSION.PPPOE_PREALTA_REINTENTAR);
 
@@ -78,6 +85,8 @@ export class InstalacionDetailPage {
   protected readonly reprogramando = signal(false);
   protected readonly completando = signal(false);
   protected readonly preparando = signal(false);
+  protected readonly anulando = signal(false);
+  protected readonly nombre = nombreCliente;
   protected readonly costos = datosCostos;
   protected readonly subirEvidencia = (evidencia: NuevaEvidencia) => this.evidencia.mutateAsync({ id: this.id(), evidencia });
   protected readonly titulo = computed(() => `Instalación #${this.id()}`);
@@ -93,13 +102,15 @@ export class InstalacionDetailPage {
       ? [{ label: 'Contrato', icon: 'lucideFileText', variant: 'outline', run: () => void this.router.navigate(['/contratos/instalacion', i.id]) }]
       : [];
     if (!this.puedeEditar) return contrato;
-    const { editar, reprogramar, completar, cancelar } = i.acciones;
+    const { editar, reprogramar, completar, cancelar, anular, eliminar } = i.acciones;
     return [
       ...contrato,
       { label: 'Editar', icon: 'lucidePencil', variant: 'outline', hidden: !editar.habilitada, run: () => void this.router.navigate(['/instalaciones', i.id, 'editar']) },
       { label: 'Completar', icon: 'lucideCheck', primary: true, hidden: !completar.habilitada, run: () => this.completando.set(true) },
       { label: 'Reprogramar', icon: 'lucideCalendarClock', variant: 'outline', hidden: !reprogramar.habilitada, run: () => this.reprogramando.set(true) },
       { label: 'Cancelar instalación', icon: 'lucideCircleX', variant: 'danger', tone: 'danger', hidden: !cancelar.habilitada, run: () => void this.cancelarInstalacion(i) },
+      { label: 'Anular instalación', icon: 'lucideUndo2', variant: 'danger', tone: 'danger', hidden: !this.puedeDescartar || !anular.habilitada, run: () => this.anulando.set(true) },
+      { label: 'Eliminar', icon: 'lucideTrash2', variant: 'danger', tone: 'danger', hidden: !this.puedeDescartar || !eliminar.habilitada, run: () => void this.eliminarInstalacion(i) },
     ];
   });
 
@@ -114,6 +125,7 @@ export class InstalacionDetailPage {
   }
 
   private async cancelarInstalacion(i: InstalacionDetalle): Promise<void> {
+    let resultado: Descarte | undefined;
     const motivo = await this.confirm.askReason({
       title: `¿Cancelar la instalación de ${nombreCliente(i.cliente)}?`,
       description: 'Quedará cerrada y no se podrá reabrir.',
@@ -122,8 +134,22 @@ export class InstalacionDetailPage {
       tone: 'danger',
       minLength: 5,
       maxLength: 500,
-      action: (motivo) => this.cancelar.mutateAsync({ id: i.id, motivo }),
+      action: async (motivo) => (resultado = await this.cancelar.mutateAsync({ id: i.id, motivo })),
     });
-    if (motivo !== null) this.toast.success('Instalación cancelada');
+    if (motivo !== null && resultado) avisarDescarte(this.toast, 'Instalación cancelada', resultado);
+  }
+
+  private async eliminarInstalacion(i: InstalacionDetalle): Promise<void> {
+    let resultado: Descarte | undefined;
+    const clave = await this.confirm.askPassword({
+      title: `¿Eliminar la instalación de ${nombreCliente(i.cliente)}?`,
+      description: 'Se borra por completo. Úsalo solo si se creó por error.',
+      confirmLabel: 'Eliminar instalación',
+      tone: 'danger',
+      action: async (contrasenaActual) => (resultado = await this.eliminar.mutateAsync({ id: i.id, contrasenaActual })),
+    });
+    if (clave === null || !resultado) return;
+    avisarDescarte(this.toast, 'Instalación eliminada', resultado);
+    await this.router.navigate(['/instalaciones'], { replaceUrl: true });
   }
 }

@@ -1,6 +1,6 @@
 # Contrato HTTP de SERVER_CRM_NOVA (generado)
 
-> Generado con `node tools/scripts/gen-contrato-api.mjs` sobre `feb18c7 refactorizacion excel-reports #9 — reporte nuevo de productividad técnica (GET /excel-reports/productividad-tecnica)`. No editar a mano.
+> Generado con `node tools/scripts/gen-contrato-api.mjs` sobre `c91eddf refactorizacion seeds #1 — seed inicial, reset con candado y demo de un mes de trabajo`. No editar a mano.
 > Es la forma de los datos; las reglas, errores y `codigo` están en `docs/cambios-contrato-ui.md` del servidor.
 
 Convenciones: `campo?` opcional · `ISO` fecha en texto ISO 8601 · `decimal` Decimal de Prisma (verificar si llega como texto) · `unknown`/`{}` el controlador no declara el tipo (confirmar en el presenter).
@@ -24,7 +24,7 @@ Convenciones: `campo?` opcional · `ISO` fecha en texto ISO 8601 · `decimal` De
 - [auth](auth.md) — 8 rutas
 - [cliente](cliente.md) — 17 rutas
 - [cliente-desinstalacion](cliente-desinstalacion.md) — 20 rutas
-- [cliente-instalacion](cliente-instalacion.md) — 16 rutas
+- [cliente-instalacion](cliente-instalacion.md) — 18 rutas
 - [cobranza](cobranza.md) — 11 rutas
 - [contrato-cliente](contrato-cliente.md) — 7 rutas
 - [credito](credito.md) — 40 rutas

@@ -13,6 +13,8 @@ export const CRM_PERMISSION = {
   INSTALACIONES_VER: 'instalaciones.ver',
   INSTALACIONES_CREAR: 'instalaciones.crear',
   INSTALACIONES_EDITAR: 'instalaciones.editar',
+  /** Anular una completada o eliminar una creada por error. */
+  INSTALACIONES_DESCARTAR: 'instalaciones.descartar',
   INSTALACIONES_TECNICO_VER: 'instalaciones.tecnico.ver',
 
   // PPPoE
