@@ -16,7 +16,7 @@ import { type BoletaTicket, RESULTADO_CONFORMIDAD } from '../data-access/boleta-
         <div class="flex min-w-0 items-center gap-3">
           <img src="DIGINETLOGO.png" alt="" class="size-14 shrink-0 object-contain" />
           <div class="min-w-0">
-            <p class="text-lg font-bold">{{ b.empresa?.nombre ?? 'NOVA' }}</p>
+            <p class="text-lg font-bold">{{ b.empresa?.nombre ?? 'DIGINET' }}</p>
             @for (linea of contacto(); track linea) {
               <p class="text-xs opacity-70">{{ linea }}</p>
             }

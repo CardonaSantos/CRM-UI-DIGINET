@@ -47,7 +47,7 @@ describe('app-page', () => {
     const fixture = TestBed.createComponent(PageHost);
     await fixture.whenStable();
     expect(fixture.nativeElement.querySelector('h1').classList).toContain('sr-only');
-    expect(document.title).toBe('Clientes · NOVA CRM');
+    expect(document.title).toBe('Clientes · DIGINET CRM');
   });
 
   it('en móvil deja la acción principal y manda el resto al menú "⋯"', async () => {

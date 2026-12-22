@@ -9,7 +9,7 @@ const homeRedirect = () => firstNavPath(filterNav(NAV, inject(Authorization).can
 export const appRoutes: Route[] = [
   {
     path: 'login',
-    title: 'NOVA CRM',
+    title: 'DIGINET CRM',
     canMatch: [anonymousGuard],
     loadComponent: () => import('@nova/features/auth').then((m) => m.LoginPage),
   },

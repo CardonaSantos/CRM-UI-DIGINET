@@ -78,6 +78,6 @@ export class AppPage {
 
   constructor() {
     const documentTitle = inject(Title);
-    effect(() => documentTitle.setTitle(`${this.title()} · NOVA CRM`));
+    effect(() => documentTitle.setTitle(`${this.title()} · DIGINET CRM`));
   }
 }
