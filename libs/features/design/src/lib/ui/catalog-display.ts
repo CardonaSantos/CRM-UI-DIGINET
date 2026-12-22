@@ -29,8 +29,8 @@ import {
 } from '@nova/app';
 
 const FOTOS = [
-  { id: 1, src: 'logo-nova.png', title: 'Fachada de la casa', badge: 'Instalación', caption: 'Portón negro' },
-  { id: 2, src: 'logo-nova.png', title: 'Router instalado', badge: 'General' },
+  { id: 1, src: 'DIGINETLOGO.png', title: 'Fachada de la casa', badge: 'Instalación', caption: 'Portón negro' },
+  { id: 2, src: 'DIGINETLOGO.png', title: 'Router instalado', badge: 'General' },
 ];
 
 const ACTIVIDAD: AppActivityItem[] = [

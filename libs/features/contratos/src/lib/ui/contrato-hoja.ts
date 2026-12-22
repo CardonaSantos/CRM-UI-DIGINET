@@ -23,7 +23,7 @@ import { ContratoTexto } from './contrato-texto';
       >
         <div class="flex min-w-0 items-center gap-3">
           <img
-            src="logo-nova.png"
+            src="DIGINETLOGO.png"
             alt=""
             class="size-14 shrink-0 object-contain"
           />

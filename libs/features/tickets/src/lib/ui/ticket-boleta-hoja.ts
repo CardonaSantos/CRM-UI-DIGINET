@@ -14,7 +14,7 @@ import { type BoletaTicket, RESULTADO_CONFORMIDAD } from '../data-access/boleta-
     <app-print-sheet>
       <header class="flex flex-wrap items-start justify-between gap-4 border-b border-current/20 pb-4">
         <div class="flex min-w-0 items-center gap-3">
-          <img src="logo-nova.png" alt="" class="size-14 shrink-0 object-contain" />
+          <img src="DIGINETLOGO.png" alt="" class="size-14 shrink-0 object-contain" />
           <div class="min-w-0">
             <p class="text-lg font-bold">{{ b.empresa?.nombre ?? 'NOVA' }}</p>
             @for (linea of contacto(); track linea) {
